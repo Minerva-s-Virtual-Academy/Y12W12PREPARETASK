@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Preparation: Dictionaries and Sets</title>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<style>
+  :root {
+    --blue: #007ba6;
+    --text: #333333;
+    --muted: #5f6b73;
+    --card: #fafafa;
+    --border: #e0e0e0;
+    --teal: #00796b;
+    --teal-bg: #e0f2f1;
+    --red: #c62828;
+    --grey-bg: #f5f5f5;
+    --grey-line: #78909c;
+    --dark: #263238;
+    --dark-text: #eceff1;
+    --pass-bg: #e8f5e9;
+    --fail-bg: #fdecea;
+    --hint-bg: #fff8e1;
+    --hint-line: #f9a825;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #ffffff;
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+  }
+  .page { max-width: 900px; margin: 0 auto; padding: 10px 16px 40px; }
+  .timebar {
+    background: #eceff1;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: right;
+    margin: 10px 0 25px;
+    border-right: 5px solid var(--blue);
+  }
+  h1 {
+    color: var(--blue);
+    border-bottom: 3px solid var(--blue);
+    padding-bottom: 10px;
+    margin-top: 0;
+    font-size: 1.75rem;
+    line-height: 1.3;
+  }
+  h3 { color: var(--blue); margin-top: 0; font-size: 1.2rem; }
+  h4 { color: var(--blue); margin: 20px 0 6px; font-size: 1rem; }
+  .intro { font-size: 15px; }
+  .status { font-size: 14px; color: var(--muted); margin: 0 0 25px; }
+  .card {
+    background: var(--card);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 25px;
+    border: 1px solid var(--border);
+    scroll-margin-top: 10px;
+  }
+  .instruction {
+    color: var(--teal);
+    background: var(--teal-bg);
+    padding: 10px 15px;
+    border-left: 5px solid var(--teal);
+    border-radius: 4px;
+    margin-bottom: 15px;
+  }
+  .key { color: var(--red); }
+  .guide {
+    background: var(--grey-bg);
+    border-left: 4px solid var(--grey-line);
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 4px;
+  }
+  .guide ul { margin: 5px 0 0; padding-left: 20px; font-size: 14px; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #eceff1;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 0.92em;
+  }
+  pre.dark {
+    background: var(--dark);
+    color: var(--dark-text);
+    padding: 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    margin: 8px 0;
+  }
+  p code, li code, td code { white-space: nowrap; }
+  pre.dark code { background: none; padding: 0; color: inherit; font-size: inherit; white-space: pre; }
+  pre.dark .c { color: #80cbc4; }
+  .table-wrap { overflow-x: auto; margin: 10px 0; }
+  table.std { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.std th { background: var(--blue); color: #ffffff; padding: 8px; text-align: left; border: 1px solid var(--border); }
+  table.std td { padding: 8px; border: 1px solid var(--border); background: #ffffff; vertical-align: top; }
+  table.std a { color: var(--blue); }
+  table.index { border-collapse: collapse; font-family: Consolas, "Courier New", monospace; text-align: center; background: #fff; }
+  table.index th, table.index td { border: 1px solid var(--border); padding: 6px 10px; min-width: 44px; }
+  table.index th { font-family: Arial, sans-serif; font-weight: normal; font-size: 13px; color: var(--muted); text-align: left; white-space: nowrap; background: #f7f9fa; }
+  table.index td.ch { font-weight: bold; font-size: 1.15rem; color: var(--blue); background: #e1f3f9; }
+  table.index td.hl { box-shadow: inset 0 0 0 3px var(--teal); }
+  table.index td.neg { color: var(--red); }
+  .task {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--blue);
+    border-radius: 6px;
+    padding: 4px 16px 16px;
+    margin-top: 20px;
+  }
+  .task h4 { margin-top: 12px; }
+  ol.steps { padding-left: 22px; }
+
+  /* Sandbox */
+  .sandbox { border: 1px solid #cfd8dc; border-radius: 6px; overflow: hidden; margin: 12px 0; background: #fff; }
+  .sandbox-head { background: var(--blue); color: #fff; font-size: 13px; padding: 6px 10px; font-weight: bold; }
+  .sandbox textarea {
+    display: block; width: 100%; min-height: 140px;
+    border: 0; border-bottom: 1px solid #cfd8dc;
+    padding: 10px;
+    font-family: Consolas, "Courier New", monospace; font-size: 14px; line-height: 1.5;
+    resize: vertical; background: #fbfcfc; color: #1b1f23; tab-size: 4;
+    white-space: pre; overflow-x: auto;
+  }
+  .sandbox textarea:focus { outline: 2px solid #4fb3d9; outline-offset: -2px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 10px; background: #f5f7f8; border-bottom: 1px solid #cfd8dc; }
+  button { font: inherit; font-size: 14px; border-radius: 4px; padding: 6px 14px; cursor: pointer; border: 1px solid transparent; }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  .run { background: var(--blue); color: #fff; }
+  .run:hover { background: #00627f; }
+  .check { background: var(--teal); color: #fff; }
+  .check:hover { background: #005a4f; }
+  .reset { background: #fff; color: var(--text); border-color: #cfd8dc; }
+  .reset:hover { background: #eceff1; }
+  .output {
+    margin: 0; min-height: 44px; padding: 10px 12px;
+    background: var(--dark); color: var(--dark-text);
+    font-family: Consolas, "Courier New", monospace; font-size: 14px;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .output.error { color: #ffab91; }
+  .feedback { display: none; padding: 10px 12px; font-size: 14px; white-space: pre-wrap; border-top: 1px solid #cfd8dc; }
+  .feedback.pass { display: block; background: var(--pass-bg); color: #1b5e20; }
+  .feedback.fail { display: block; background: var(--fail-bg); color: #b71c1c; font-family: Consolas, "Courier New", monospace; }
+
+  details { border-radius: 4px; padding: 8px 12px; margin-top: 10px; }
+  details.answer { background: var(--teal-bg); border: 1px solid #b2dfdb; }
+  details.hint { background: var(--hint-bg); border: 1px solid #ffe082; }
+  summary { cursor: pointer; font-weight: bold; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  details.answer summary { color: var(--teal); }
+  details.hint summary { color: #8d6e00; }
+  details[open] summary { margin-bottom: 6px; }
+
+  /* Video */
+  .video { position: relative; padding-top: 56.25%; margin-top: 10px; }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 6px; }
+
+  /* Checklist */
+  .checklist { list-style: none; padding: 0; margin: 0; }
+  .checklist li { margin: 8px 0; }
+  .checklist label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .checklist input { width: 18px; height: 18px; margin-top: 3px; flex: 0 0 18px; accent-color: var(--teal); }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 1.45rem; }
+    .card { padding: 16px 14px; }
+    .buttons button { flex: 1 1 auto; }
+  }
+
+  .idea {
+    background: #e1f3f9;
+    border-left: 5px solid var(--blue);
+    padding: 10px 15px;
+    border-radius: 4px;
+    margin: 12px 0;
+  }
+  .step-label { font-weight: bold; color: var(--blue); }
+  table.grid2d { border-collapse: collapse; font-family: Consolas, "Courier New", monospace; text-align: center; background: #fff; }
+  table.grid2d th { font-family: Arial, sans-serif; font-weight: normal; font-size: 13px; color: var(--muted); padding: 4px 10px; background: #f7f9fa; border: 1px solid var(--border); white-space: nowrap; }
+  table.grid2d td { border: 1px solid var(--border); padding: 6px 14px; min-width: 64px; }
+  table.grid2d td b { display: block; font-size: 1.15rem; color: var(--blue); }
+  table.grid2d td span { font-size: 12px; color: var(--muted); }
+  table.grid2d td.hl { box-shadow: inset 0 0 0 3px var(--teal); background: #e0f2f1; }
+
+  .venn { display: block; width: 100%; max-width: 560px; height: auto; margin: 10px auto; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="timebar">⏱️ Estimated Completion Time: 55 minutes | Complete before the Week 12 lesson</div>
+<h1>Preparation: Dictionaries and Sets</h1>
+<p class="intro">You do not need to know anything about dictionaries or sets before you start. This page explains everything from the beginning, one small step at a time. Read each part, <strong>guess</strong> what the code will print, then press <strong>Run</strong> to see if you were right. Finish each part with its short task, then try <strong>ONE</strong> Pre-Lesson Challenge at the end. There is nothing to submit.</p>
+<p class="status" id="py-status">⏳ Loading Python… the first run can take a few seconds.</p>
+
+<!-- ================= OVERVIEW ================= -->
+<div class="card">
+  <h3>🗺️ What You Will Cover</h3>
+  <div class="table-wrap">
+  <table class="std">
+    <thead><tr><th>Part</th><th>What you will learn</th><th>Key Tools</th><th>Time</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#part1"><strong>Part 1: What Is a Dictionary?</strong></a></td><td>How to store values under names instead of positions</td><td><code>{key: value}</code>, <code>d[key]</code>, <code>in</code></td><td>8 min</td></tr>
+      <tr><td><a href="#part2"><strong>Part 2: Changing a Dictionary</strong></a></td><td>How to add, change and remove pairs, and avoid errors</td><td><code>d[key] = value</code>, <code>del</code>, <code>get()</code></td><td>8 min</td></tr>
+      <tr><td><a href="#part3"><strong>Part 3: Looping Through a Dictionary</strong></a></td><td>How to visit every key and value</td><td><code>keys()</code>, <code>values()</code>, <code>items()</code></td><td>8 min</td></tr>
+      <tr><td><a href="#part4"><strong>Part 4: What Is a Set?</strong></a></td><td>A collection with no duplicates and no order</td><td><code>set()</code>, <code>add()</code>, <code>discard()</code></td><td>8 min</td></tr>
+      <tr><td><a href="#part5"><strong>Part 5: Comparing Two Sets</strong></a></td><td>Finding what two groups share, and what they don’t</td><td><code>|</code>, <code>&amp;</code>, <code>-</code>, <code>^</code></td><td>10 min</td></tr>
+      <tr><td><a href="#challenge"><strong>Pre-Lesson Challenge</strong></a></td><td>Putting it all together</td><td>Option A or Option B</td><td>13 min</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<!-- ================= KEY WORDS ================= -->
+<div class="card">
+  <h3>📖 Key Words</h3>
+  <p style="margin-top: 0;">You will see these words throughout the page. Come back here if you forget one.</p>
+  <div class="table-wrap">
+  <table class="std">
+    <thead><tr><th>Word</th><th>Simple meaning</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Dictionary</strong></td><td>A collection of <em>pairs</em>, written in curly brackets <code>{ }</code>. You find a value by its name (its key), not by a position number.</td></tr>
+      <tr><td><strong>Key</strong></td><td>The name you look something up by, e.g. <code>"Japan"</code>. Each key can appear only once.</td></tr>
+      <tr><td><strong>Value</strong></td><td>The information stored under a key, e.g. <code>"Tokyo"</code>. Values can repeat.</td></tr>
+      <tr><td><strong>KeyError</strong></td><td>The error you get when you ask a dictionary for a key it does not have.</td></tr>
+      <tr><td><strong>Set</strong></td><td>A collection with <strong>no duplicates</strong> and <strong>no order</strong>, also written in curly brackets.</td></tr>
+      <tr><td><strong>Union</strong></td><td>Everything that is in either set (or both).</td></tr>
+      <tr><td><strong>Intersection</strong></td><td>Only the things that are in <em>both</em> sets.</td></tr>
+      <tr><td><strong>Difference</strong></td><td>The things in the first set that are <em>not</em> in the second.</td></tr>
+      <tr><td><strong>Symmetric difference</strong></td><td>The things in exactly <em>one</em> of the two sets, not both.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<!-- ================= VIDEO (hidden until a link is added) ================= -->
+<div class="card" id="video-card">
+  <h3>📺 Watch First</h3>
+  <p style="margin: 0;">Watch this short video before starting Part 1.</p>
+  <div class="video" id="video-frame"></div>
+</div>
+
+<!-- ================= PART 1 ================= -->
+<div class="card" id="part1">
+  <h3>Part 1: What Is a Dictionary?</h3>
+  <div class="instruction">👉 INSTRUCTION: Read the explanation, guess the output of the sandbox code, then complete Task 1.</div>
+
+  <p>In a <strong>list</strong>, you find an item by its <strong>position</strong>: <code>my_list[0]</code>, <code>my_list[1]</code> and so on. But what if you want to find a country’s capital city? You would rather ask for it by the country’s <strong>name</strong> than remember which position it is in.</p>
+  <p>A <span class="key">dictionary</span> lets you do exactly that. It stores <strong>pairs</strong>: a <span class="key">key</span> (the name you look up) and a <span class="key">value</span> (the information stored under it). You write it in curly brackets, with a colon between each key and its value.</p>
+  <div class="idea">💡 <strong>Think of the contacts on your phone.</strong> You don’t scroll to “contact number 37”: you tap a <em>name</em> (the key) and get their <em>number</em> (the value).</div>
+
+  <pre class="dark"><code>capitals = {"France": "Paris", "Japan": "Tokyo", "Kenya": "Nairobi"}
+<span class="c">#            key      value</span>
+
+print(capitals["Japan"])     <span class="c"># Tokyo  (look up a value by its key)</span>
+print(len(capitals))         <span class="c"># 3      (the number of pairs)</span>
+print("Kenya" in capitals)   <span class="c"># True   (in checks the KEYS)</span></code></pre>
+
+  <div class="idea">⚠️ <strong>Each key appears only once.</strong> Values can repeat (two countries could have the same answer), but a key can’t: that’s how Python knows exactly which value you want.</div>
+
+  <h4>🔮 Guess, then Run</h4>
+  <p>This dictionary stores how many legs each pet has. Watch out for the last line!</p>
+  <div class="sandbox">
+<textarea spellcheck="false">pets = {"cat": 4, "parrot": 2, "fish": 0}
+print(pets["parrot"])
+print(len(pets))
+print("cat" in pets)
+print(4 in pets)</textarea>
+  </div>
+  <details class="answer">
+    <summary>▶ Show answer</summary>
+    <pre class="dark"><code>2
+3
+True
+False</code></pre>
+    <p style="margin: 0;"><code>4 in pets</code> is <code>False</code> even though a value is 4, because <code>in</code> only checks the <strong>keys</strong> (“cat”, “parrot”, “fish”), never the values.</p>
+  </details>
+
+  <div class="task">
+    <h4>🛠️ Task 1: Game Scores</h4>
+    <p>Use the exact variable names below.</p>
+    <ol class="steps">
+      <li><code>mei_score</code>: Mei’s score, looked up by her name</li>
+      <li><code>player_count</code>: how many players there are, using <code>len()</code></li>
+      <li><code>has_leo</code>: <code>True</code> or <code>False</code>, depending on whether <code>"Leo"</code> is a key, using <code>in</code></li>
+    </ol>
+    <p><strong>Expected Output:</strong></p>
+    <pre class="dark"><code>50 3 False</code></pre>
+    <div class="sandbox" data-check="t1" data-verify="Check Task 1">
+<textarea spellcheck="false">scores = {"Ana": 42, "Raj": 37, "Mei": 50}
+
+# Create mei_score, player_count and has_leo below
+
+
+print(mei_score, player_count, has_leo)</textarea>
+    </div>
+    <details class="hint">
+      <summary>💡 Need a hint?</summary>
+      <p style="margin: 0;">Use square brackets with the key in quotes: <code>scores["Mei"]</code>. For the last one, <code>has_leo = "Leo" in scores</code> stores <code>True</code> or <code>False</code>.</p>
+    </details>
+  </div>
+</div>
+
+<!-- ================= PART 2 ================= -->
+<div class="card" id="part2">
+  <h3>Part 2: Changing a Dictionary</h3>
+  <div class="instruction">👉 INSTRUCTION: Read the table, guess the output of the sandbox code, then complete Task 2.</div>
+
+  <p>A dictionary can be changed after you make it. The same line, <code>d[key] = value</code>, does two different jobs depending on whether the key already exists.</p>
+  <div class="table-wrap">
+  <table class="std">
+    <thead><tr><th>Code</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>colours["sun"] = "yellow"</code></td><td><strong>New key:</strong> a new pair is added</td></tr>
+      <tr><td><code>colours["sky"] = "grey"</code></td><td><strong>Key already there:</strong> its value is replaced (no duplicate key is made)</td></tr>
+      <tr><td><code>del colours["grass"]</code></td><td>Removes that key and its value</td></tr>
+      <tr><td><code>colours.get("moon")</code></td><td>Looks up a key safely: gives <code>None</code> if it isn’t there, instead of an error</td></tr>
+      <tr><td><code>colours.get("moon", "unknown")</code></td><td>The same, but gives <code>"unknown"</code> instead of <code>None</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <pre class="dark"><code>colours = {"sky": "blue", "grass": "green"}
+colours["sun"] = "yellow"     <span class="c"># added</span>
+colours["sky"] = "grey"       <span class="c"># replaced</span>
+del colours["grass"]          <span class="c"># removed</span>
+print(colours)                <span class="c"># {'sky': 'grey', 'sun': 'yellow'}</span>
+
+print(colours["moon"])        <span class="c"># KeyError: 'moon'  (no such key!)</span></code></pre>
+
+  <div class="idea">🛡️ <strong>Two ways to avoid a KeyError</strong> when you’re not sure a key exists:<br>
+  1. Check first: <code>if "moon" in colours:</code><br>
+  2. Use <code>get()</code>: <code>colours.get("moon", "unknown")</code></div>
+
+  <h4>🔮 Guess, then Run</h4>
+  <div class="sandbox">
+<textarea spellcheck="false">heights = {"Ana": 150}
+heights["Ben"] = 162
+heights["Ana"] = 153
+print(heights)
+print(heights.get("Cal"))
+print(len(heights))</textarea>
+  </div>
+  <details class="answer">
+    <summary>▶ Show answer</summary>
+    <pre class="dark"><code>{'Ana': 153, 'Ben': 162}
+None
+2</code></pre>
+    <p style="margin: 0;"><code>"Ben"</code> was a new key, so it was added. <code>"Ana"</code> already existed, so her value was replaced: there is still only one Ana. <code>get("Cal")</code> gives <code>None</code> rather than crashing.</p>
+  </details>
+
+  <div class="task">
+    <h4>🛠️ Task 2: Phone Contacts</h4>
+    <p>Make these changes to <code>contacts</code>, <strong>in this order</strong>:</p>
+    <ol class="steps">
+      <li>Add Leo, whose number is <code>"07700 900333"</code>.</li>
+      <li>Sam has a new number: <code>"07700 900444"</code>.</li>
+      <li>Delete Mum’s entry using <code>del</code>.</li>
+      <li>Look up <code>"Zed"</code> <strong>safely</strong> with <code>get()</code>, so you get <code>"Not found"</code> instead of an error. Store the answer in <code>lookup</code>.</li>
+    </ol>
+    <p><strong>Expected Output:</strong></p>
+    <pre class="dark"><code>{'Sam': '07700 900444', 'Leo': '07700 900333'}
+Not found</code></pre>
+    <div class="sandbox" data-check="t2" data-verify="Check Task 2">
+<textarea spellcheck="false">contacts = {"Mum": "07700 900111", "Sam": "07700 900222"}
+
+# Make the four changes below
+
+
+print(contacts)
+print(lookup)</textarea>
+    </div>
+    <details class="hint">
+      <summary>💡 Need a hint?</summary>
+      <p style="margin: 0;">Adding and changing use the same line: <code>contacts["Leo"] = "07700 900333"</code>. For step 4, give <code>get()</code> a second value: <code>contacts.get("Zed", "Not found")</code>.</p>
+    </details>
+  </div>
+
+  <div class="guide"><strong>Remember:</strong>
+    <ul>
+      <li>A new key adds a pair; an existing key has its value <strong>replaced</strong>.</li>
+      <li>Asking for a missing key with <code>d[key]</code> gives a <code>KeyError</code>.</li>
+      <li>Use <code>in</code> or <code>get()</code> when you are not sure a key is there.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ================= PART 3 ================= -->
+<div class="card" id="part3">
+  <h3>Part 3: Looping Through a Dictionary</h3>
+  <div class="instruction">👉 INSTRUCTION: Learn the three tools, run the example, then complete Task 3.</div>
+
+  <p>Three tools let you get at everything in a dictionary. Put <code>list( )</code> round them to see the result as a list.</p>
+  <div class="table-wrap">
+  <table class="std">
+    <thead><tr><th>Tool</th><th>Gives you</th><th>For <code>prices = {"tea": 1.5, "cake": 2.25, "soup": 3.0}</code></th></tr></thead>
+    <tbody>
+      <tr><td><code>prices.keys()</code></td><td>All the keys</td><td><code>['tea', 'cake', 'soup']</code></td></tr>
+      <tr><td><code>prices.values()</code></td><td>All the values</td><td><code>[1.5, 2.25, 3.0]</code></td></tr>
+      <tr><td><code>prices.items()</code></td><td>Every pair, as a (key, value) tuple</td><td><code>[('tea', 1.5), ('cake', 2.25), ('soup', 3.0)]</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Most of the time you use them in a <code>for</code> loop. With <code>items()</code>, give the loop <strong>two</strong> names: one for the key and one for the value.</p>
+  <pre class="dark"><code>prices = {"tea": 1.5, "cake": 2.25, "soup": 3.0}
+
+for item, price in prices.items():
+    print(item, "costs", price)          <span class="c"># tea costs 1.5 ...</span>
+
+total = 0
+for price in prices.values():
+    total = total + price
+print(total)                             <span class="c"># 6.75</span></code></pre>
+
+  <h4>🔮 Run and Explore</h4>
+  <p>Run this, then add a fourth item to <code>prices</code> and run it again.</p>
+  <div class="sandbox">
+<textarea spellcheck="false">prices = {"tea": 1.5, "cake": 2.25, "soup": 3.0}
+print(list(prices.keys()))
+print(list(prices.values()))
+
+for item, price in prices.items():
+    print(f"{item:<6} £{price:.2f}")</textarea>
+  </div>
+
+  <div class="task">
+    <h4>🛠️ Task 3: Pocket Money Diary</h4>
+    <p>This dictionary shows how much was spent each day. Use <strong>one loop over <code>items()</code></strong> to work out:</p>
+    <ol class="steps">
+      <li><code>total_spent</code>: the total of all the values</li>
+      <li><code>biggest_day</code>: the <strong>key</strong> (day) with the highest amount</li>
+    </ol>
+    <p><strong>Expected Output:</strong></p>
+    <pre class="dark"><code>14.75 Fri</code></pre>
+    <div class="sandbox" data-check="t3" data-verify="Check Task 3">
+<textarea spellcheck="false">spending = {"Mon": 3.5, "Tue": 0.0, "Wed": 4.25, "Thu": 1.0, "Fri": 6.0}
+
+# Work out total_spent and biggest_day with one loop over spending.items()
+
+
+print(total_spent, biggest_day)</textarea>
+    </div>
+    <details class="hint">
+      <summary>💡 Need a hint?</summary>
+      <p style="margin: 0;">Before the loop: <code>total_spent = 0</code>, <code>biggest_day = ""</code> and <code>biggest = -1</code>. Inside <code>for day, amount in spending.items():</code> add to the total, and if <code>amount &gt; biggest</code>, store both the amount and the day.</p>
+    </details>
+  </div>
+</div>
+
+<!-- ================= PART 4 ================= -->
+<div class="card" id="part4">
+  <h3>Part 4: What Is a Set?</h3>
+  <div class="instruction">👉 INSTRUCTION: Read the explanation, guess the output of the sandbox code, then complete Task 4.</div>
+
+  <p>A <span class="key">set</span> is a collection with two special rules:</p>
+  <ul>
+    <li><strong>No duplicates.</strong> Each item appears only once, however many times you add it.</li>
+    <li><strong>No order.</strong> Items have no positions, so there are no indexes: <code>my_set[0]</code> gives a <code>TypeError</code>. When you print a set, the order can even change from one run to the next.</li>
+  </ul>
+  <div class="idea">💡 <strong>Think of a sticker collection.</strong> You only care which stickers you <em>have</em>, not the order you got them, and a second copy of the same sticker doesn’t count twice.</div>
+
+  <pre class="dark"><code>badges = {"gold", "silver"}
+badges.add("bronze")        <span class="c"># added</span>
+badges.add("gold")          <span class="c"># already there: nothing changes</span>
+print(len(badges))          <span class="c"># 3</span>
+print("silver" in badges)   <span class="c"># True</span>
+
+badges.discard("tin")       <span class="c"># not there: nothing happens, no error</span>
+badges.remove("tin")        <span class="c"># not there: KeyError!</span>
+
+visits = set(["Kai", "Zoe", "Kai"])   <span class="c"># turn a list into a set</span>
+print(len(visits))                    <span class="c"># 2  (the duplicate is gone)</span></code></pre>
+
+  <div class="idea">⚠️ <strong>Empty set trap:</strong> <code>{}</code> makes an empty <em>dictionary</em>, not a set. To make an empty set, write <code>set()</code>.</div>
+
+  <h4>🔮 Guess, then Run</h4>
+  <div class="sandbox">
+<textarea spellcheck="false">nums = set([4, 4, 7, 1, 7])
+print(len(nums))
+print(7 in nums)
+print(type({}))
+print(type(set()))</textarea>
+  </div>
+  <details class="answer">
+    <summary>▶ Show answer</summary>
+    <pre class="dark"><code>3
+True
+&lt;class 'dict'&gt;
+&lt;class 'set'&gt;</code></pre>
+    <p style="margin: 0;">The list had 5 numbers but only 3 different ones (4, 7 and 1), so the set has 3 items. And <code>{}</code> really is a dictionary!</p>
+  </details>
+
+  <div class="task">
+    <h4>🛠️ Task 4: Website Visitors</h4>
+    <p>A website logs a name every time someone visits, so some names appear more than once.</p>
+    <ol class="steps">
+      <li><code>unique_visitors</code>: a set made from the <code>visits</code> list</li>
+      <li>Add a new visitor, <code>"Ivy"</code>, to the set with <code>add()</code>.</li>
+      <li><code>visitor_count</code>: how many different visitors there are now</li>
+      <li><code>kai_came</code>: <code>True</code> or <code>False</code>, depending on whether <code>"Kai"</code> is in the set</li>
+    </ol>
+    <p><strong>Expected Output:</strong> (the order of the names may be different for you, and that’s fine)</p>
+    <pre class="dark"><code>4 True</code></pre>
+    <div class="sandbox" data-check="t4" data-verify="Check Task 4">
+<textarea spellcheck="false">visits = ["Kai", "Zoe", "Kai", "Ola", "Zoe", "Kai"]
+
+# Steps 1 to 4 below
+
+
+print(unique_visitors)
+print(visitor_count, kai_came)</textarea>
+    </div>
+    <details class="hint">
+      <summary>💡 Need a hint?</summary>
+      <p style="margin: 0;"><code>unique_visitors = set(visits)</code> removes the duplicates. Then <code>unique_visitors.add("Ivy")</code>, and <code>len()</code> counts what’s left.</p>
+    </details>
+  </div>
+
+  <div class="guide"><strong>Remember:</strong>
+    <ul>
+      <li>A set keeps one copy of each item, and has no order or indexes.</li>
+      <li><code>discard()</code> is the safe way to remove; <code>remove()</code> crashes if the item is missing.</li>
+      <li>Use <code>set()</code> for an empty set, never <code>{}</code>.</li>
+      <li>Never rely on the order a set prints in. Check <em>which</em> items are there, not where they are.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ================= PART 5 ================= -->
+<div class="card" id="part5">
+  <h3>Part 5: Comparing Two Sets</h3>
+  <div class="instruction">👉 INSTRUCTION: Study the diagram and the four operations, guess the output, then complete Task 5.</div>
+
+  <p>Sets are brilliant for comparing two groups. Ana and Raj each have a playlist. Which songs do they share? Which are only on one playlist?</p>
+
+  <svg class="venn" viewBox="0 0 560 300" role="img" aria-label="Venn diagram: Ana only has Echo and Shine; both have Drift and Wave; Raj only has Pulse">
+    <circle cx="210" cy="160" r="120" fill="#007ba6" fill-opacity="0.14" stroke="#007ba6" stroke-width="3"/>
+    <circle cx="350" cy="160" r="120" fill="#c62828" fill-opacity="0.10" stroke="#c62828" stroke-width="3"/>
+    <text x="150" y="30" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#00627f" text-anchor="middle">ana</text>
+    <text x="410" y="30" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#a51f1f" text-anchor="middle">raj</text>
+    <text x="155" y="150" font-family="Arial, sans-serif" font-size="19" fill="#333" text-anchor="middle">Echo</text>
+    <text x="155" y="180" font-family="Arial, sans-serif" font-size="19" fill="#333" text-anchor="middle">Shine</text>
+    <text x="280" y="150" font-family="Arial, sans-serif" font-size="19" fill="#333" text-anchor="middle">Drift</text>
+    <text x="280" y="180" font-family="Arial, sans-serif" font-size="19" fill="#333" text-anchor="middle">Wave</text>
+    <text x="405" y="165" font-family="Arial, sans-serif" font-size="19" fill="#333" text-anchor="middle">Pulse</text>
+    <text x="155" y="225" font-family="Arial, sans-serif" font-size="14" fill="#555" text-anchor="middle">ana only</text>
+    <text x="280" y="225" font-family="Arial, sans-serif" font-size="14" fill="#555" text-anchor="middle">both</text>
+    <text x="405" y="225" font-family="Arial, sans-serif" font-size="14" fill="#555" text-anchor="middle">raj only</text>
+  </svg>
+
+  <div class="table-wrap">
+  <table class="std">
+    <thead><tr><th>Operation</th><th>Code</th><th>Means</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Union</strong></td><td><code>ana | raj</code></td><td>Everything on either playlist</td><td>Echo, Shine, Drift, Wave, Pulse</td></tr>
+      <tr><td><strong>Intersection</strong></td><td><code>ana &amp; raj</code></td><td>Only songs on <strong>both</strong></td><td>Drift, Wave</td></tr>
+      <tr><td><strong>Difference</strong></td><td><code>ana - raj</code></td><td>On Ana’s but <strong>not</strong> Raj’s</td><td>Echo, Shine</td></tr>
+      <tr><td><strong>Symmetric difference</strong></td><td><code>ana ^ raj</code></td><td>On exactly <strong>one</strong> playlist, not both</td><td>Echo, Shine, Pulse</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="idea">💡 <strong>Order matters for difference only.</strong> <code>ana - raj</code> is Echo and Shine, but <code>raj - ana</code> is just Pulse. The other three give the same answer either way round.</div>
+
+  <h4>🔮 Guess, then Run</h4>
+  <p>The order the songs print in may change. Check <em>which</em> songs are there.</p>
+  <div class="sandbox">
+<textarea spellcheck="false">ana = {"Echo", "Drift", "Shine", "Wave"}
+raj = {"Drift", "Pulse", "Wave"}
+print(ana & raj)
+print(raj - ana)
+print(len(ana | raj))
+print("Pulse" in ana)</textarea>
+  </div>
+  <details class="answer">
+    <summary>▶ Show answer</summary>
+    <pre class="dark"><code>{'Drift', 'Wave'}      (in either order)
+{'Pulse'}
+5
+False</code></pre>
+    <p style="margin: 0;">The union has 5 songs because Drift and Wave are counted once each, even though they are on both playlists.</p>
+  </details>
+
+  <div class="task">
+    <h4>🛠️ Task 5: Sports Day</h4>
+    <p>Two sets hold the pupils entered for running and for swimming. Use set operations to create:</p>
+    <ol class="steps">
+      <li><code>both</code>: pupils entered for <strong>both</strong> events</li>
+      <li><code>any_event</code>: pupils entered for <strong>at least one</strong> event</li>
+      <li><code>running_only</code>: pupils in running but <strong>not</strong> swimming</li>
+      <li><code>just_one</code>: pupils in <strong>exactly one</strong> event</li>
+    </ol>
+    <p><strong>Expected Output:</strong> (the order of names inside each set may be different)</p>
+    <pre class="dark"><code>{'Cleo', 'Dev'}
+{'Asha', 'Ben', 'Cleo', 'Dev', 'Eli'}
+{'Asha', 'Ben'}
+{'Asha', 'Ben', 'Eli'}</code></pre>
+    <div class="sandbox" data-check="t5" data-verify="Check Task 5">
+<textarea spellcheck="false">running = {"Asha", "Ben", "Cleo", "Dev"}
+swimming = {"Cleo", "Dev", "Eli"}
+
+# Create both, any_event, running_only and just_one below
+
+
+print(both)
+print(any_event)
+print(running_only)
+print(just_one)</textarea>
+    </div>
+    <details class="hint">
+      <summary>💡 Need a hint?</summary>
+      <p style="margin: 0;">Match each one to a row of the table above: both = intersection <code>&amp;</code>; at least one = union <code>|</code>; running but not swimming = difference <code>-</code>; exactly one = symmetric difference <code>^</code>.</p>
+    </details>
+  </div>
+</div>
+
+<!-- ================= CHALLENGE ================= -->
+<div class="card" id="challenge">
+  <h3>🎯 Pre-Lesson Challenge: Choose ONE</h3>
+  <div class="table-wrap">
+  <table class="std">
+    <thead><tr><th>Option</th><th>Level</th><th>Skills Used</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#optA"><strong>Option A: Recipe Checker</strong></a></td><td>Standard</td><td>A dictionary, <code>items()</code>, <code>values()</code>, a set, difference and <code>in</code></td></tr>
+      <tr><td><a href="#optB"><strong>Option B: Friend Suggestions</strong></a></td><td>Challenge</td><td>A dictionary of sets, two subroutines that return sets, <code>get()</code>, intersection, union and difference</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p style="margin: 12px 0 0; font-size: 14px;">Not sure which to pick? If Parts 1 to 5 felt new and tricky, choose <strong>Option A</strong>. If you can already write subroutines confidently, choose <strong>Option B</strong>.</p>
+</div>
+
+<div class="card" id="optA">
+  <h3>Option A (Standard): Recipe Checker</h3>
+  <div class="instruction">👉 INSTRUCTION: Complete every step below in order. Use the exact variable names given.</div>
+  <p><strong>Scenario:</strong> A baking app stores a recipe as a <span class="key">dictionary</span> of ingredient → grams. Your kitchen cupboard is a <span class="key">set</span> of the ingredients you already have. The app must show what you <span class="key">need to buy</span>.</p>
+  <ol class="steps">
+    <li>Create <code>needed</code>: a set of the recipe’s ingredients (its keys).</li>
+    <li>Create <code>missing</code>: the ingredients that are needed but <strong>not</strong> in <code>pantry</code>, using a set operation.</li>
+    <li>Create <code>total_weight</code>: the total of all the grams, using a loop over <code>values()</code>.</li>
+    <li>Loop over <code>items()</code> and print one line per ingredient, ending <code>have it</code> or <code>buy it</code>, as shown.</li>
+    <li>Print the total weight and how many items there are to buy.</li>
+  </ol>
+  <p><strong>Expected Output:</strong></p>
+  <pre class="dark"><code>flour 250g - have it
+sugar 100g - have it
+butter 125g - buy it
+cocoa 30g - buy it
+Total weight: 505g
+To buy: 2 items</code></pre>
+  <div class="sandbox" data-check="a" data-verify="Check Option A">
+<textarea spellcheck="false">recipe = {"flour": 250, "sugar": 100, "butter": 125, "cocoa": 30}
+pantry = {"flour", "sugar", "salt", "oats"}
+
+# Steps 1 to 5 below
+</textarea>
+  </div>
+  <details class="hint">
+    <summary>💡 Need a hint?</summary>
+    <p style="margin: 0;"><code>needed = set(recipe.keys())</code> and <code>missing = needed - pantry</code>. In the loop <code>for food, grams in recipe.items():</code>, use <code>if food in pantry:</code> to choose the ending.</p>
+  </details>
+  <div class="guide"><strong>What the Checker Looks For:</strong>
+    <ul>
+      <li><code>needed</code> and <code>missing</code> are sets, with <code>missing</code> holding butter and cocoa.</li>
+      <li><code>total_weight</code> is <code>505</code>, worked out with a loop.</li>
+      <li>Your output matches the expected output exactly.</li>
+      <li>Your code still works with a different recipe and cupboard.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card" id="optB">
+  <h3>Option B (Challenge): Friend Suggestions</h3>
+  <div class="instruction">👉 INSTRUCTION: Write both subroutines described below. Use the exact names given, then test them with the calls provided.</div>
+  <p><strong>Scenario:</strong> A social app stores everyone’s friends as a <span class="key">dictionary</span>: each key is a person and each value is the <span class="key">set</span> of their friends. The app wants to show friends two people have in common, and to suggest new friends.</p>
+  <ol class="steps">
+    <li>Write <code>common_friends(p_friends, p_a, p_b)</code>. It returns the <strong>set</strong> of friends that person <code>p_a</code> and person <code>p_b</code> share. If either name is not in the dictionary, it returns an empty set, without crashing.</li>
+    <li>Write <code>suggest(p_friends, p_name)</code>. It returns the <strong>set</strong> of “friends of friends”: everyone who is a friend of one of <code>p_name</code>’s friends, but is <strong>not</strong> already <code>p_name</code>’s friend, and is not <code>p_name</code> themself.</li>
+  </ol>
+  <p><strong>Expected Output</strong> (using the test calls in the sandbox):</p>
+  <pre class="dark"><code>{'Cal'}
+set()
+{'Dee'}
+{'Ben'}</code></pre>
+  <div class="sandbox" data-check="b" data-verify="Check Option B">
+<textarea spellcheck="false">def common_friends(p_friends, p_a, p_b):
+    # Write your subroutine here
+    return set()
+
+
+def suggest(p_friends, p_name):
+    # Write your subroutine here
+    return set()
+
+
+friends = {"Ana": {"Ben", "Cal"},
+           "Ben": {"Ana", "Cal", "Dee"},
+           "Cal": {"Ana", "Ben"},
+           "Dee": {"Ben", "Eve"},
+           "Eve": {"Dee"}}
+
+print(common_friends(friends, "Ana", "Ben"))
+print(common_friends(friends, "Ana", "Zed"))
+print(suggest(friends, "Ana"))
+print(suggest(friends, "Eve"))</textarea>
+  </div>
+  <details class="hint">
+    <summary>💡 Need a hint?</summary>
+    <ul style="margin: 0; padding-left: 20px;">
+      <li><code>p_friends.get(p_a, set())</code> gives an empty set for a missing name, so <code>&amp;</code> still works.</li>
+      <li>For <code>suggest</code>: start with <code>found = set()</code>. Loop through the person’s friends and add each one’s friends with <code>found = found | p_friends[friend]</code>. Then take away the person’s own friends and the person themself.</li>
+    </ul>
+  </details>
+  <div class="guide"><strong>What the Checker Looks For:</strong>
+    <ul>
+      <li>Both subroutines exist with the exact names, and return sets rather than printing.</li>
+      <li>A name that is not in the dictionary gives an empty set, not a <code>KeyError</code>.</li>
+      <li>Suggestions never include the person, or anyone who is already their friend.</li>
+      <li>Both subroutines also pass extra hidden tests on a different set of friends.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ================= CHECKLIST ================= -->
+<div class="card">
+  <h3>✔️ Before the Lesson Checklist</h3>
+  <div class="instruction">👉 INSTRUCTION: Tick each statement you are confident about. Bring any unticked ones to the lesson as questions.</div>
+  <ul class="checklist" id="checklist">
+    <li><label><input type="checkbox" data-key="c1"><span>I can explain the difference between a key and a value.</span></label></li>
+    <li><label><input type="checkbox" data-key="c2"><span>I can look up, add, change and delete a pair in a dictionary.</span></label></li>
+    <li><label><input type="checkbox" data-key="c3"><span>I know what causes a <code>KeyError</code>, and two ways to avoid one.</span></label></li>
+    <li><label><input type="checkbox" data-key="c4"><span>I can loop through a dictionary with <code>keys()</code>, <code>values()</code> and <code>items()</code>.</span></label></li>
+    <li><label><input type="checkbox" data-key="c5"><span>I can explain why a set has no duplicates and no indexes, and why <code>{}</code> is not an empty set.</span></label></li>
+    <li><label><input type="checkbox" data-key="c6"><span>I can use union, intersection, difference and symmetric difference.</span></label></li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>🔗 Further Reading</h3>
+  <ul style="padding-left: 20px; margin: 0;">
+    <li><a href="https://docs.python.org/3/tutorial/datastructures.html#dictionaries" target="_blank" rel="noopener" style="color: var(--blue);">Official Python Tutorial: Dictionaries</a>: a short introduction with examples.</li>
+    <li><a href="https://docs.python.org/3/tutorial/datastructures.html#sets" target="_blank" rel="noopener" style="color: var(--blue);">Official Python Tutorial: Sets</a>: set basics and set operations.</li>
+  </ul>
+</div>
+
+</div>
+
+<!-- Python marking code: runs the student's code in a fresh namespace and checks the results -->
+<script type="text/python" id="checker">
+
+import io, json, re, traceback, contextlib, copy
+
+class StudentError(Exception):
+    pass
+
+TIPS = [
+    ("list index out of range", "Tip: that index does not exist. The last index is len(my_list) - 1, or use -1."),
+    ("pop from empty list", "Tip: the list is already empty, so there is nothing to pop."),
+    ("does not support item assignment", "Tip: a tuple is immutable. Use a list if the values need to change."),
+    ("unsupported operand type(s) for +", "Tip: check you are adding numbers, not whole lists or text."),
+    ("is not defined", "Tip: check the name is spelt exactly as in the task, and that it is created before it is used."),
+]
+
+def _format_error(e):
+    if isinstance(e, SyntaxError):
+        return f"Line {e.lineno}: {type(e).__name__}: {e.msg}"
+    line = None
+    for fr in traceback.extract_tb(e.__traceback__):
+        if fr.filename == "<student>":
+            line = fr.lineno
+    where = f"Line {line}: " if line else ""
+    msg = f"{where}{type(e).__name__}: {e}"
+    for key, tip in TIPS:
+        if key in str(e):
+            msg += "\n" + tip
+            break
+    return msg
+
+def run_student(code):
+    """Used by the Run button. Returns an error message, or an empty string."""
+    try:
+        exec(compile(code, "<student>", "exec"), {"__name__": "__main__"})
+        return ""
+    except Exception as e:
+        return _format_error(e)
+
+def _run(code):
+    ns = {"__name__": "__main__"}
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            exec(compile(code, "<student>", "exec"), ns)
+    except Exception as e:
+        raise StudentError(_format_error(e))
+    return ns, buf.getvalue()
+
+def _swap(code, var, literal):
+    """Replace the starting value of a variable (even a list over several lines) with new test data."""
+    m = re.search(rf"^([ \t]*){var}[ \t]*=[ \t]*", code, flags=re.M)
+    if not m:
+        return None
+    start, i = m.start(), m.end()
+    if i < len(code) and code[i] in "[(":
+        depth = 0
+        j = i
+        while j < len(code):
+            ch = code[j]
+            if ch in "[(":
+                depth += 1
+            elif ch in "])":
+                depth -= 1
+                if depth == 0:
+                    j += 1
+                    break
+            j += 1
+        end = j
+    else:
+        end = code.find("\n", i)
+        end = len(code) if end == -1 else end
+    return code[:start] + f"{m.group(1)}{var} = {literal}" + code[end:]
+
+class AltError(Exception):
+    pass
+
+def _run_alt(code):
+    try:
+        return _run(code)
+    except StudentError as e:
+        raise AltError("Your code works for this data, but it crashed when the checker tried different data:\n"
+                       + str(e) + "\nAvoid fixed numbers: use len() so your code works for any size.")
+
+def _r(ok, msg):
+    return json.dumps({"ok": ok, "msg": msg})
+
+def _need(ns, *names):
+    for name in names:
+        if name not in ns:
+            return f"No variable called {name} was found. Check the spelling."
+    return None
+
+def _dots(s):
+    return str(s).replace(" ", "·")
+
+HARDCODED = ("Your code works for this data, but not when the starting values change. "
+             "Calculate from the list instead of typing in the answer.")
+
+
+def _call(fn, *args):
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            return fn(*copy.deepcopy(args)), None
+    except Exception as e:
+        return None, _format_error(e)
+
+TIPS = [
+    ("KeyError", "Tip: that key is not in the dictionary. Check its spelling and capitals, or use in / get() to look it up safely."),
+    ("is not subscriptable", "Tip: a set has no indexes. Use in to check whether an item is there."),
+    ("unhashable type", "Tip: dictionary keys and set items must be things that can't change, like strings or numbers."),
+    ("is not defined", "Tip: check the name is spelt exactly as in the task, and that it is created before it is used."),
+]
+
+def _format_error(e):
+    if isinstance(e, SyntaxError):
+        return f"Line {e.lineno}: {type(e).__name__}: {e.msg}"
+    line = None
+    for fr in traceback.extract_tb(e.__traceback__):
+        if fr.filename == "<student>":
+            line = fr.lineno
+    where = f"Line {line}: " if line else ""
+    msg = f"{where}{type(e).__name__}: {e}"
+    for key, tip in TIPS:
+        if key in msg:
+            msg += "\n" + tip
+            break
+    return msg
+
+def _run_out(code):
+    ns = {"__name__": "__main__"}
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            exec(compile(code, "<student>", "exec"), ns)
+    except Exception as e:
+        raise StudentError(_format_error(e))
+    return ns, buf.getvalue()
+
+def _sorted(s):
+    return "{" + ", ".join(repr(x) for x in sorted(s)) + "}" if s else "set()"
+
+# ---------- Task 1 ----------
+def _t1(d):
+    return d["Mei"], len(d), "Leo" in d
+
+def check_t1(code):
+    ns, _ = _run(code)
+    names = ("mei_score", "player_count", "has_leo")
+    miss = _need(ns, *names)
+    if miss: return _r(False, miss)
+    want = _t1({"Ana": 42, "Raj": 37, "Mei": 50})
+    for n, w in zip(names, want):
+        if ns[n] != w or type(ns[n]) is not type(w):
+            extra = ""
+            if n == "has_leo" and ns[n] == "False":
+                extra = " Store the result of the in test, not the text \"False\"."
+            return _r(False, f"{n} is {ns[n]!r}, but it should be {w!r}.{extra}")
+    if "len(" not in code or not re.search(r"\bin\s+scores", code):
+        return _r(False, "Your values are right, but the task asks you to use len() and in.")
+    test = {"Leo": 9, "Mei": 77}
+    alt = _swap(code, "scores", repr(test))
+    if alt is None:
+        return _r(False, "Keep the starting line for scores.")
+    ns2, _ = _run_alt(alt)
+    if tuple(ns2.get(n) for n in names) != _t1(test):
+        return _r(False, HARDCODED.replace("list", "dictionary"))
+    return _r(True, "Correct! You looked Mei up by her key, counted the pairs with len(), and checked a key with in.")
+
+# ---------- Task 2 ----------
+def check_t2(code):
+    ns, _ = _run(code)
+    miss = _need(ns, "contacts", "lookup")
+    if miss: return _r(False, miss)
+    want = {"Sam": "07700 900444", "Leo": "07700 900333"}
+    c = ns["contacts"]
+    if "Mum" in c:
+        return _r(False, "Mum is still in contacts. Use del contacts[\"Mum\"].")
+    if c.get("Sam") == "07700 900222":
+        return _r(False, "Sam still has the old number. contacts[\"Sam\"] = \"07700 900444\" replaces it.")
+    if c != want:
+        return _r(False, f"contacts is {c!r}\nExpected: {want!r}")
+    if ns["lookup"] != "Not found":
+        return _r(False, f"lookup is {ns['lookup']!r}. Use contacts.get(\"Zed\", \"Not found\").")
+    if "del " not in code:
+        return _r(False, "Your dictionary is right, but the task asks you to delete Mum with del.")
+    if ".get(" not in code:
+        return _r(False, "lookup is right, but the task asks you to use get().")
+    return _r(True, "Correct! New key: added. Existing key: replaced. del removed Mum, and get() looked up Zed without a KeyError.")
+
+# ---------- Task 3 ----------
+def _t3(d):
+    total = 0
+    best_day, best = "", -1
+    for day, amount in d.items():
+        total += amount
+        if amount > best:
+            best, best_day = amount, day
+    return total, best_day
+
+def check_t3(code):
+    ns, _ = _run(code)
+    miss = _need(ns, "total_spent", "biggest_day")
+    if miss: return _r(False, miss)
+    tw, bw = _t3({"Mon": 3.5, "Tue": 0.0, "Wed": 4.25, "Thu": 1.0, "Fri": 6.0})
+    if not isinstance(ns["total_spent"], (int, float)) or abs(ns["total_spent"] - tw) > 1e-9:
+        return _r(False, f"total_spent is {ns['total_spent']!r}, but it should be {tw}.")
+    if ns["biggest_day"] == 6.0:
+        return _r(False, "biggest_day is 6.0: that is the amount. Store the KEY (the day) instead.")
+    if ns["biggest_day"] != bw:
+        return _r(False, f"biggest_day is {ns['biggest_day']!r}, but it should be {bw!r}.")
+    if ".items()" not in code:
+        return _r(False, "Your answers are right, but the task asks for one loop over spending.items().")
+    if re.search(r"\b(sum|max)\s*\(", code):
+        return _r(False, "Your answers are right, but write the loop yourself, without sum() or max().")
+    test = {"Sat": 2.0, "Sun": 9.5, "Mon": 1.25}
+    alt = _swap(code, "spending", repr(test))
+    if alt is None:
+        return _r(False, "Keep the starting line for spending.")
+    ns2, _ = _run_alt(alt)
+    t2, b2 = _t3(test)
+    if not (isinstance(ns2.get("total_spent"), (int, float)) and abs(ns2["total_spent"] - t2) < 1e-9 and ns2.get("biggest_day") == b2):
+        return _r(False, HARDCODED.replace("list", "dictionary"))
+    return _r(True, "Correct! One loop over items() gave you each day and amount together, so you could total them and keep the biggest day.")
+
+# ---------- Task 4 ----------
+def _t4(v):
+    s = set(v)
+    s.add("Ivy")
+    return s, len(s), "Kai" in s
+
+def check_t4(code):
+    ns, _ = _run(code)
+    names = ("unique_visitors", "visitor_count", "kai_came")
+    miss = _need(ns, *names)
+    if miss: return _r(False, miss)
+    u = ns["unique_visitors"]
+    want = _t4(["Kai", "Zoe", "Kai", "Ola", "Zoe", "Kai"])
+    if isinstance(u, list):
+        return _r(False, "unique_visitors is still a list. Turn it into a set with set(visits).")
+    if not isinstance(u, set):
+        return _r(False, f"unique_visitors should be a set, but it is {type(u).__name__}.")
+    if "Ivy" not in u:
+        return _r(False, "Ivy is not in unique_visitors. Use unique_visitors.add(\"Ivy\").")
+    if u != want[0]:
+        return _r(False, f"unique_visitors is {_sorted(u)}, but it should be {_sorted(want[0])}.")
+    if ns["visitor_count"] != want[1]:
+        return _r(False, f"visitor_count is {ns['visitor_count']!r}. Count the set AFTER adding Ivy: it should be 4.")
+    if ns["kai_came"] is not True:
+        return _r(False, f"kai_came is {ns['kai_came']!r}. Use kai_came = \"Kai\" in unique_visitors.")
+    test = ["Max", "Max", "Ivy", "Kai"]
+    alt = _swap(code, "visits", repr(test))
+    if alt is None:
+        return _r(False, "Keep the starting line for visits.")
+    ns2, _ = _run_alt(alt)
+    if (ns2.get("unique_visitors"), ns2.get("visitor_count"), ns2.get("kai_came")) != _t4(test):
+        return _r(False, HARDCODED)
+    return _r(True, "Correct! set() removed the duplicates, add() put Ivy in, and len() and in worked on the set.")
+
+# ---------- Task 5 ----------
+def _t5(a, b):
+    return a & b, a | b, a - b, a ^ b
+
+def check_t5(code):
+    ns, _ = _run(code)
+    names = ("both", "any_event", "running_only", "just_one")
+    miss = _need(ns, *names)
+    if miss: return _r(False, miss)
+    r = {"Asha", "Ben", "Cleo", "Dev"}
+    s = {"Cleo", "Dev", "Eli"}
+    want = _t5(r, s)
+    ops = {"both": "&", "any_event": "|", "running_only": "-", "just_one": "^"}
+    for n, w in zip(names, want):
+        g = ns[n]
+        if g != w:
+            extra = ""
+            if n == "running_only" and g == s - r:
+                extra = " That is swimming - running. Difference depends on the order: running - swimming."
+            return _r(False, f"{n} is {_sorted(g) if isinstance(g, set) else repr(g)}, but it should be {_sorted(w)}." + (extra or f" Hint: use {ops[n]}"))
+    r2, s2 = {"Zak", "Yas"}, {"Yas", "Wil", "Uma"}
+    alt = _swap(code, "running", repr(r2))
+    alt = alt and _swap(alt, "swimming", repr(s2))
+    if alt is None:
+        return _r(False, "Keep the two starting lines for running and swimming.")
+    ns2, _ = _run_alt(alt)
+    if tuple(ns2.get(n) for n in names) != _t5(r2, s2):
+        return _r(False, "Your sets are right for this data, but not for other pupils. Use the set operations instead of typing names in.")
+    return _r(True, "Correct! & for both, | for either, - for one but not the other, and ^ for exactly one.")
+
+# ---------- Option A ----------
+def _a(recipe, pantry):
+    needed = set(recipe.keys())
+    missing = needed - pantry
+    total = 0
+    lines = []
+    for food, grams in recipe.items():
+        total += grams
+        lines.append(f"{food} {grams}g - {'have it' if food in pantry else 'buy it'}")
+    lines.append(f"Total weight: {total}g")
+    lines.append(f"To buy: {len(missing)} items")
+    return needed, missing, total, lines
+
+def _compare(out, want):
+    got = [l.rstrip() for l in out.rstrip("\n").split("\n")] if out.strip() else []
+    for n, w in enumerate(want):
+        if n >= len(got):
+            return f"Your output stops after {len(got)} line(s). Line {n + 1} should be:\n{w}"
+        if got[n] != w:
+            return f"Line {n + 1} does not match. (· shows a space)\nExpected: {_dots(w)}\nYours:    {_dots(got[n])}"
+    if len(got) > len(want):
+        return f"Your output has extra lines. It should have exactly {len(want)} lines."
+    return None
+
+def check_a(code):
+    ns, out = _run_out(code)
+    miss = _need(ns, "needed", "missing", "total_weight")
+    if miss: return _r(False, miss)
+    rec = {"flour": 250, "sugar": 100, "butter": 125, "cocoa": 30}
+    pan = {"flour", "sugar", "salt", "oats"}
+    needed, missing, total, lines = _a(rec, pan)
+    if not isinstance(ns["needed"], set) or ns["needed"] != needed:
+        return _r(False, "needed should be a set of the recipe's keys: set(recipe.keys()).")
+    if ns["missing"] == pan - needed:
+        return _r(False, "missing has the wrong items: that is pantry - needed. Difference depends on the order: needed - pantry.")
+    if not isinstance(ns["missing"], set) or ns["missing"] != missing:
+        return _r(False, f"missing should be {_sorted(missing)}. Use a set operation: needed - pantry.")
+    if ns["total_weight"] != total:
+        return _r(False, f"total_weight is {ns['total_weight']!r}, but it should be {total}.")
+    problem = _compare(out, lines)
+    if problem: return _r(False, problem)
+    if re.search(r"\bsum\s*\(", code):
+        return _r(False, "Your output is right, but work out total_weight with a loop over values(), not sum().")
+    rec2 = {"rice": 300, "peas": 80, "salt": 5}
+    pan2 = {"salt", "rice"}
+    alt = _swap(code, "recipe", repr(rec2))
+    alt = alt and _swap(alt, "pantry", repr(pan2))
+    if alt is None:
+        return _r(False, "Keep the two starting lines for recipe and pantry.")
+    try:
+        ns2, out2 = _run_out(alt)
+    except StudentError as e:
+        return _r(False, "Your code works for this recipe, but it crashed with a different one:\n" + str(e))
+    _, m2, t2, l2 = _a(rec2, pan2)
+    if ns2.get("missing") != m2 or ns2.get("total_weight") != t2 or _compare(out2, l2):
+        return _r(False, HARDCODED.replace("list", "dictionary"))
+    return _r(True, "Correct! A set of keys, a difference for what to buy, a loop over values() for the weight, and items() for the list. It also works for a different recipe.")
+
+# ---------- Option B ----------
+def _common(f, a, b):
+    return f.get(a, set()) & f.get(b, set())
+
+def _suggest(f, name):
+    mine = f.get(name, set())
+    found = set()
+    for fr in mine:
+        found = found | f.get(fr, set())
+    return found - mine - {name}
+
+FRIENDS = {"Ana": {"Ben", "Cal"}, "Ben": {"Ana", "Cal", "Dee"}, "Cal": {"Ana", "Ben"},
+           "Dee": {"Ben", "Eve"}, "Eve": {"Dee"}}
+HIDDEN = {"Uma": {"Vic", "Wes"}, "Vic": {"Uma", "Xan", "Wes"}, "Wes": {"Uma", "Vic", "Yo"},
+          "Xan": {"Vic"}, "Yo": {"Wes", "Zia"}, "Zia": {"Yo"}}
+COMMON_TESTS = [(FRIENDS, "Ana", "Ben"), (FRIENDS, "Ana", "Zed"), (FRIENDS, "Zed", "Ana"),
+                (FRIENDS, "Dee", "Eve"), (HIDDEN, "Uma", "Vic"), (HIDDEN, "Vic", "Wes")]
+SUGGEST_TESTS = [(FRIENDS, "Ana"), (FRIENDS, "Eve"), (FRIENDS, "Ben"), (FRIENDS, "Zed"),
+                 (HIDDEN, "Uma"), (HIDDEN, "Xan"), (HIDDEN, "Zia")]
+
+def check_b(code):
+    ns, _ = _run(code)
+    cf, sg = ns.get("common_friends"), ns.get("suggest")
+    if not callable(cf):
+        return _r(False, "No subroutine called common_friends was found.")
+    if not callable(sg):
+        return _r(False, "No subroutine called suggest was found.")
+    for f, a, b in COMMON_TESTS:
+        got, err = _call(cf, f, a, b)
+        if err:
+            msg = f"common_friends(friends, {a!r}, {b!r}) caused an error:\n{err}"
+            if "KeyError" in err:
+                msg += "\nA name that isn't a key should give an empty set: use p_friends.get(name, set())."
+            return _r(False, msg)
+        want = _common(f, a, b)
+        if got is None:
+            return _r(False, "common_friends() returned None. Use return, not print.")
+        if not isinstance(got, set):
+            return _r(False, f"common_friends(friends, {a!r}, {b!r}) returned {got!r}. It must return a set.")
+        if got != want:
+            return _r(False, f"common_friends(friends, {a!r}, {b!r})\nExpected: {_sorted(want)}\nYours:    {_sorted(got)}\nFriends in common = the intersection, &.")
+    for f, name in SUGGEST_TESTS:
+        got, err = _call(sg, f, name)
+        if err:
+            msg = f"suggest(friends, {name!r}) caused an error:\n{err}"
+            if "KeyError" in err:
+                msg += "\nUse get() so a missing name gives an empty set."
+            return _r(False, msg)
+        want = _suggest(f, name)
+        if got is None:
+            return _r(False, "suggest() returned None. Use return, not print.")
+        if not isinstance(got, set):
+            return _r(False, f"suggest(friends, {name!r}) returned {got!r}. It must return a set.")
+        if got != want:
+            hint = ""
+            if name in got:
+                hint = f"\nThe suggestions include {name} themself. Take away {{p_name}} too."
+            elif got & f.get(name, set()):
+                hint = "\nThe suggestions include people who are already friends. Take away the person's own friends."
+            return _r(False, f"suggest(friends, {name!r})\nExpected: {_sorted(want)}\nYours:    {_sorted(got)}{hint}")
+    return _r(True, f"Excellent! Both subroutines passed all {len(COMMON_TESTS) + len(SUGGEST_TESTS)} tests, including missing names and a hidden friendship group.")
+
+CHECKS = {"t1": check_t1, "t2": check_t2, "t3": check_t3, "t4": check_t4, "t5": check_t5, "a": check_a, "b": check_b}
+
+def verify(cid, code):
+    try:
+        return CHECKS[cid](code)
+    except StudentError as e:
+        return _r(False, "Your code has an error, so it could not be checked:\n" + str(e))
+    except AltError as e:
+        return _r(False, str(e))
+</script>
+
+<script>
+/* ===== TEACHER SETTING =====
+   Paste a YouTube EMBED link between the quotes, e.g.
+   "https://www.youtube.com/embed/VIDEO_ID"
+   Leave it empty to hide the "Watch First" section. */
+const VIDEO_EMBED_URL = "";
+
+(function () {
+  const statusEl = document.getElementById("py-status");
+  const STORE_KEY = "prep-u209-dicts-sets-checklist";
+  let pyodidePromise = null;
+
+  /* ---------- Video ---------- */
+  if (VIDEO_EMBED_URL) {
+    const f = document.createElement("iframe");
+    f.src = VIDEO_EMBED_URL;
+    f.title = "Working with Strings video";
+    f.allow = "accelerometer; encrypted-media; gyroscope; picture-in-picture";
+    f.allowFullscreen = true;
+    document.getElementById("video-frame").appendChild(f);
+  } else {
+    document.getElementById("video-card").style.display = "none";
+  }
+
+  /* ---------- Checklist (remembered in this browser only) ---------- */
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { saved = {}; }
+  document.querySelectorAll("#checklist input").forEach((box) => {
+    box.checked = !!saved[box.dataset.key];
+    box.addEventListener("change", () => {
+      saved[box.dataset.key] = box.checked;
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); } catch (e) {}
+    });
+  });
+
+  /* ---------- Python ---------- */
+  function getPython() {
+    if (!pyodidePromise) {
+      if (typeof loadPyodide === "undefined") {
+        statusEl.textContent = "⚠️ Python could not load. Check your internet connection and refresh the page.";
+        return Promise.reject(new Error("Pyodide script not loaded"));
+      }
+      pyodidePromise = loadPyodide().then((py) => {
+        py.runPython(document.getElementById("checker").textContent);
+        statusEl.textContent = "✅ Python is ready. Press Run (or Ctrl + Enter) in any sandbox.";
+        return py;
+      }).catch((err) => {
+        statusEl.textContent = "⚠️ Python could not load. Check your internet connection and refresh the page.";
+        pyodidePromise = null;
+        throw err;
+      });
+    }
+    return pyodidePromise;
+  }
+
+  function buildSandbox(box) {
+    const textarea = box.querySelector("textarea");
+    const starter = textarea.value;
+    const checkId = box.dataset.check;
+
+    const head = document.createElement("div");
+    head.className = "sandbox-head";
+    head.textContent = "🐍 Python Sandbox";
+    box.insertBefore(head, textarea);
+
+    const buttons = document.createElement("div");
+    buttons.className = "buttons";
+    const runBtn = document.createElement("button");
+    runBtn.className = "run";
+    runBtn.textContent = "▶ Run";
+    buttons.appendChild(runBtn);
+
+    let checkBtn = null;
+    if (checkId) {
+      checkBtn = document.createElement("button");
+      checkBtn.className = "check";
+      checkBtn.textContent = "✔ " + (box.dataset.verify || "Check");
+      buttons.appendChild(checkBtn);
+    }
+    const resetBtn = document.createElement("button");
+    resetBtn.className = "reset";
+    resetBtn.textContent = "↺ Reset";
+    buttons.appendChild(resetBtn);
+    box.appendChild(buttons);
+
+    const output = document.createElement("pre");
+    output.className = "output";
+    output.textContent = "Output will appear here.";
+    box.appendChild(output);
+
+    const feedback = document.createElement("div");
+    feedback.className = "feedback";
+    feedback.setAttribute("role", "status");
+    box.appendChild(feedback);
+
+    function setBusy(busy) {
+      runBtn.disabled = busy;
+      if (checkBtn) checkBtn.disabled = busy;
+    }
+
+    async function run() {
+      setBusy(true);
+      output.classList.remove("error");
+      feedback.className = "feedback";
+      output.textContent = "Running…";
+      let printed = "";
+      try {
+        const py = await getPython();
+        py.setStdout({ batched: (s) => { printed += s + "\n"; } });
+        const err = py.globals.get("run_student")(textarea.value);
+        if (err) {
+          output.classList.add("error");
+          output.textContent = (printed ? printed + "\n" : "") + err;
+        } else {
+          output.textContent = printed || "(Your code ran but did not print anything.)";
+        }
+      } catch (e) {
+        output.classList.add("error");
+        output.textContent = "Python is not available yet. Refresh the page and try again.";
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function check() {
+      setBusy(true);
+      feedback.className = "feedback";
+      try {
+        const py = await getPython();
+        const res = JSON.parse(py.globals.get("verify")(checkId, textarea.value));
+        feedback.textContent = (res.ok ? "✅ " : "❌ ") + res.msg;
+        feedback.className = "feedback " + (res.ok ? "pass" : "fail");
+      } catch (e) {
+        feedback.textContent = "❌ Python is not available yet. Refresh the page and try again.";
+        feedback.className = "feedback fail";
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    runBtn.addEventListener("click", run);
+    if (checkBtn) checkBtn.addEventListener("click", check);
+    resetBtn.addEventListener("click", () => {
+      textarea.value = starter;
+      output.classList.remove("error");
+      output.textContent = "Output will appear here.";
+      feedback.className = "feedback";
+    });
+
+    textarea.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const s = textarea.selectionStart, end = textarea.selectionEnd;
+        textarea.value = textarea.value.slice(0, s) + "    " + textarea.value.slice(end);
+        textarea.selectionStart = textarea.selectionEnd = s + 4;
+      } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        run();
+      }
+    });
+  }
+
+  document.querySelectorAll(".sandbox").forEach(buildSandbox);
+  getPython().catch(() => {});
+})();
+</script>
+</body>
+</html>
